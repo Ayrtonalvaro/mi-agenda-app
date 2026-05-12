@@ -1,50 +1,46 @@
-# Welcome to your Expo app 👋
+# Bienvenido a tu aplicacion de agenda
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# Descripcion
 
-## Get started
+App movil desarrollada en react native con el framework expo para poder gestionar recordatorios y eventos personales. La aplicacion cuenta con navegacion, almacemiento persistente y notificaciones
 
-1. Install dependencies
+# Para ejecutar la aplicacion
+
+1. Intalar dependecias
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Iniciar aplicacion 
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+# Funcionalidades y estructura
+## Componentes y estilos
+Consta de una interfaz desarrollada con componentes reutilizables(CustomButton, InputField, EventItem) y el estilo definido por StyleSheet 
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Navegacion
+La navegacion de la aplicacion esta desarrollada utilizando Stack Navigation, cuenta con un login, registro de usuario, home y la parte para la creacion del evento/recodatorio
 
-## Get a fresh project
+## Autenticacion
+Cuenta con un sistema de registro y login basado en AsyncStorage, valida las credenciales de ingreso y las rutas estan protegidas con el uso de navigation.replace
 
-When you're ready, run:
+## Almacenamiento
 
-```bash
-npm run reset-project
-```
+Cuenta con presistencia total es decir los datos de usuario y la lista de ventos se mantienen al cerrar y reabrir la aplicacion y  cuenta con un crued basico para agregar y eliminar los eventos/recordatorios
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Notificaciones locales
+La aplicacion tiene notificaciones locales implementadas por medio de expo-notification y recordatorio automattico es decir que al crear un nuevo evento la aplicacion programa una notificaicon local que se ejecuta a los 5 segundos de conformar el recordatoro/evneto
 
-## Learn more
+## Tecnologias utilizadas
+- React native/expo
 
-To learn more about developing your project with Expo, look at the following resources:
+- TypeScript
+- React navigation
+- AsyncStorage
+- Expo notifiacation
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
