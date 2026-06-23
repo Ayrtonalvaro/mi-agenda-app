@@ -1,39 +1,127 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { EventItemData } from '../types/EventItemData';
+import React, { useState } from 'react';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, typography, borderRadius, spacing } from '../theme';
 
 interface Props {
-  item: EventItemData;
-  onDelete: (id: string) => void;
+  label?: string;
+  placeholder: string;
+  value?: string;
+  secureTextEntry?: boolean;
+  onChangeText: (text: string) => void;
+  icon?: keyof typeof Ionicons.glyphMap;
+  error?: string;
+  multiline?: boolean;
+  numberOfLines?: number;
+  keyboardType?: 'default' | 'email-address' | 'numeric' | 'phone-pad';
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
 }
 
-export const EventItem = ({ item, onDelete }: Props) => (
-  <View style={styles.card}>
-    <View style={styles.info}>
-      <Text style={styles.title}>{item.title}</Text>
-      <Text style={styles.date}>📅 {item.date} - {item.time}</Text>
+export const InputField = ({
+  label,
+  placeholder,
+  value,
+  secureTextEntry,
+  onChangeText,
+  icon,
+  error,
+  multiline,
+  numberOfLines = 1,
+  keyboardType = 'default',
+  autoCapitalize = 'none',
+}: Props) => {
+  const [focused, setFocused] = useState(false);
+
+  const getBorderColor = () => {
+    if (error) return colors.danger;
+    if (focused) return colors.primary;
+    return colors.border;
+  };
+
+  return (
+    <View style={styles.container}>
+      {label && <Text style={styles.label}>{label}</Text>}
+      <View style={[styles.inputRow, { borderColor: getBorderColor() }]}>
+        {icon && (
+          <Ionicons
+            name={icon}
+            size={20}
+            color={focused ? colors.primary : colors.textTertiary}
+            style={styles.icon}
+          />
+        )}
+        <TextInput
+          style={[
+            styles.input,
+            icon ? styles.inputWithIcon : null,
+            multiline ? styles.inputMultiline : null,
+          ]}
+          placeholder={placeholder}
+          placeholderTextColor={colors.textTertiary}
+          value={value}
+          secureTextEntry={secureTextEntry}
+          onChangeText={onChangeText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          keyboardType={keyboardType}
+          autoCapitalize={autoCapitalize}
+        />
+      </View>
+      {error && (
+        <View style={styles.errorRow}>
+          <Ionicons name="alert-circle" size={14} color={colors.danger} />
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      )}
     </View>
-    <TouchableOpacity onPress={() => onDelete(item.id)} style={styles.deleteBtn}>
-      <Text style={styles.deleteText}>Eliminar</Text>
-    </TouchableOpacity>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: 'white',
-    padding: 15,
-    borderRadius: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-    borderLeftWidth: 5,
-    borderLeftColor: '#4A90E2',
+  container: {
+    marginBottom: spacing.lg,
   },
-  info: { flex: 1 },
-  title: { fontSize: 17, fontWeight: 'bold', color: '#333' },
-  date: { fontSize: 14, color: '#666', marginTop: 4 },
-  deleteBtn: { padding: 8 },
-  deleteText: { color: '#FF3B30', fontWeight: 'bold' }
+  label: {
+    ...typography.bodySmall,
+    fontWeight: '600',
+    color: colors.text,
+    marginBottom: spacing.sm,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderRadius: borderRadius.md,
+    backgroundColor: colors.surface,
+    overflow: 'hidden',
+  },
+  icon: {
+    paddingLeft: spacing.md,
+  },
+  input: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: spacing.md,
+    fontSize: 16,
+    color: colors.text,
+  },
+  inputWithIcon: {
+    paddingLeft: spacing.sm,
+  },
+  inputMultiline: {
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: spacing.xs,
+  },
+  errorText: {
+    fontSize: 12,
+    color: colors.danger,
+  },
 });

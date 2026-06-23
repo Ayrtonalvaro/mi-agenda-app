@@ -1,46 +1,129 @@
-# Bienvenido a tu aplicacion de agenda
+# MiAgenditaApp
 
-# Descripcion
+App móvil desarrollada en React Native con Expo para gestionar recordatorios y eventos personales.
 
-App movil desarrollada en react native con el framework expo para poder gestionar recordatorios y eventos personales. La aplicacion cuenta con navegacion, almacemiento persistente y notificaciones
+## Requisitos
 
-# Para ejecutar la aplicacion
+- Node.js >= 18
+- Expo CLI
+- Dispositivo físico con Expo Go o emulador Android/iOS
 
-1. Intalar dependecias
+## Instalación y ejecución
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npx expo start
+```
 
-2. Iniciar aplicacion 
+Escaneá el QR con Expo Go (Android) o la cámara (iOS). Presioná `w` para web.
 
-   ```bash
-   npx expo start
-   ```
+## Tests
 
+```bash
+npm test
+```
 
-# Funcionalidades y estructura
-## Componentes y estilos
-Consta de una interfaz desarrollada con componentes reutilizables(CustomButton, InputField, EventItem) y el estilo definido por StyleSheet 
+27 tests en 3 suites (componentes, lógica de negocio, hooks).
 
-## Navegacion
-La navegacion de la aplicacion esta desarrollada utilizando Stack Navigation, cuenta con un login, registro de usuario, home y la parte para la creacion del evento/recodatorio
+---
 
-## Autenticacion
-Cuenta con un sistema de registro y login basado en AsyncStorage, valida las credenciales de ingreso y las rutas estan protegidas con el uso de navigation.replace
+## Funcionalidades implementadas
 
-## Almacenamiento
+### 1. Autenticación (Zustand + AsyncStorage)
+Registro y login con persistencia en AsyncStorage. El estado de sesión se maneja globalmente con el store `useAuthStore`.
 
-Cuenta con presistencia total es decir los datos de usuario y la lista de ventos se mantienen al cerrar y reabrir la aplicacion y  cuenta con un crued basico para agregar y eliminar los eventos/recordatorios
+### 2. CRUD de eventos (Zustand + AsyncStorage)
+Agregar, eliminar y listar eventos con persistencia. Estado global con `useEventsStore`.
 
-## Notificaciones locales
-La aplicacion tiene notificaciones locales implementadas por medio de expo-notification y recordatorio automattico es decir que al crear un nuevo evento la aplicacion programa una notificaicon local que se ejecuta a los 5 segundos de conformar el recordatoro/evneto
+### 3. Cámara y Galería
+- Tomar foto con `expo-camera` o seleccionar de galería con `expo-image-picker`
+- Solicita permiso antes de acceder a cada recurso
+- Preview de la imagen seleccionada
+- La imagen se guarda asociada al evento y se muestra como thumbnail en la lista
 
-## Tecnologias utilizadas
-- React native/expo
+### 4. Ubicación (GPS)
+- Obtener ubicación actual con `expo-location`
+- Reverse geocoding para mostrar dirección aproximada
+- Input manual para escribir una dirección sin GPS
+- Al tocar la dirección abre Google Maps / Apple Maps con las coordenadas
+- Se puede eliminar la ubicación
 
+### 5. Contactos
+- Seleccionar contacto de la agenda con `Contacts.presentContactPickerAsync()`
+- Muestra nombre y teléfono del contacto seleccionado
+- Se asocia al evento y se muestra en la tarjeta
+
+### 6. Calendario del dispositivo
+- Toggle "Agregar al calendario del dispositivo"
+- Usa `expo-calendar` para crear un evento en el calendario nativo
+- Guarda el `calendarEventId` y muestra un icono verde en la tarjeta
+
+### 7. Notificaciones locales
+Recordatorio automático 5 segundos después de crear un evento (`expo-notifications`).
+
+### 8. Permisos
+Pantalla de gestión de permisos con:
+- **Cámara** (`expo-camera`)
+- **Galería** (`expo-image-picker`)
+- **Ubicación** (`expo-location`)
+- **Contactos** (`expo-contacts`)
+- **Calendario** (`expo-calendar`)
+
+Cada permiso maneja los estados: concedido, denegado, pendiente. Si se deniega permanentemente, redirige a Configuración.
+
+### 9. Estado Global (Zustand)
+
+| Store | Archivo | Estado | Acciones |
+|-------|---------|--------|----------|
+| `useAuthStore` | `src/stores/authStore.ts` | `user`, `isAuthenticated`, `loading` | `login()`, `register()`, `logout()`, `loadUser()` |
+| `useEventsStore` | `src/stores/eventsStore.ts` | `events[]`, `loading` | `loadEvents()`, `addEvent()`, `deleteEvent()`, `updateEvent()`
+
+---
+
+## Estructura del proyecto
+
+```
+src/
+├── __tests__/
+│   ├── components/EventItem.test.tsx    (6 tests)
+│   ├── hooks/usePermissions.test.tsx    (5 tests)
+│   └── utils/eventValidation.test.ts    (15 tests)
+├── components/
+│   ├── Button.tsx
+│   ├── EventItem.tsx
+│   ├── InputField.tsx
+│   └── PermissionCard.tsx
+├── hooks/
+│   └── usePermissions.ts
+├── navigation/
+│   └── AppNavigator.tsx
+├── screens/
+│   ├── CreateEventScreen.tsx
+│   ├── HomeScreen.tsx
+│   ├── LoginScreen.tsx
+│   ├── PermissionsScreen.tsx
+│   └── RegisterScreen.tsx
+├── storage/
+│   └── storage.ts
+├── stores/
+│   ├── authStore.ts
+│   └── eventsStore.ts
+├── types/
+│   ├── EventItemData.ts
+│   └── User.ts
+└── utils/
+    ├── eventValidation.ts
+    └── permissions.ts
+```
+
+## Tecnologías
+
+- React Native / Expo SDK 54
 - TypeScript
-- React navigation
-- AsyncStorage
-- Expo notifiacation
-
+- React Navigation (native-stack)
+- Zustand (estado global)
+- AsyncStorage (persistencia)
+- expo-camera, expo-image-picker, expo-location
+- expo-contacts, expo-calendar
+- expo-notifications
+- Jest + @testing-library/react-native

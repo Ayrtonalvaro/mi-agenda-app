@@ -3,5 +3,12 @@ export interface EventItemData {
   title: string;       
   date: string;        
   description: string; 
-  time: string;        
+  time: string;
+  imageUri?: string;
+  latitude?: number;
+  longitude?: number;
+  address?: string;
+  contactName?: string;
+  contactPhone?: string;
+  calendarEventId?: string;
 }

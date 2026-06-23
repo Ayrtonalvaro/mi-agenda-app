@@ -1,8 +1,13 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Notifications from 'expo-notifications';
 import { AppNavigator } from './src/navigation/AppNavigator';
+import { useAuthStore } from './src/stores/authStore';
+import {
+  requestPermissionSilent,
+  PermissionResource,
+} from './src/utils/permissions';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -14,16 +19,38 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export default function App() {
-  useEffect(() => {
+const PERMISSIONS_TO_REQUEST: PermissionResource[] = [
+  'camera',
+  'gallery',
+  'location',
+  'contacts',
+  'calendar',
+];
 
-    const requestPermissions = async () => {
-      const { status } = await Notifications.requestPermissionsAsync();
-      if (status !== 'granted') {
-        console.log('Permisos de notificación rechazados');
-      }
+async function requestAllPermissions() {
+  for (const resource of PERMISSIONS_TO_REQUEST) {
+    await requestPermissionSilent(resource);
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+}
+
+export default function App() {
+  const loadUser = useAuthStore(state => state.loadUser);
+  const requestedRef = useRef(false);
+
+  useEffect(() => {
+    loadUser();
+  }, [loadUser]);
+
+  useEffect(() => {
+    if (requestedRef.current) return;
+    requestedRef.current = true;
+
+    const setup = async () => {
+      await Notifications.requestPermissionsAsync();
+      await requestAllPermissions();
     };
-    requestPermissions();
+    setup();
   }, []);
 
   return (
